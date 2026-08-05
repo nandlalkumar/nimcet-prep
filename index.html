@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NIMCET Prep 2027 — Complete Study Hub for the NIT MCA Common Entrance Test</title>
+    <meta name="description" content="Full NIMCET 2027 syllabus with chapter-wise marks weightage, study material for Mathematics, Reasoning, Computer Awareness and English, a dated study planner and full-length timed mock tests with negative marking." />
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+    <div id="app">
+        <aside class="sidebar" id="sidebar">
+            <div class="brand">
+                <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
+                    <rect x="2" y="2" width="28" height="28" rx="7" fill="#4f46e5"/>
+                    <path d="M8 22V10l8 9V10" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                    <circle cx="23" cy="20.5" r="2.3" fill="#fff"/>
+                </svg>
+                <div class="brand-text">
+                    <span class="brand-name">NIMCET Prep</span>
+                    <span class="brand-sub">Target 2027</span>
+                </div>
+            </div>
+
+            <nav class="nav">
+                <a class="nav-item" data-route="dashboard" href="#/dashboard"><span class="nav-ic">🏠</span><span>Dashboard</span></a>
+                <a class="nav-item" data-route="exam" href="#/exam"><span class="nav-ic">📋</span><span>Exam Pattern</span></a>
+                <a class="nav-item" data-route="weightage" href="#/weightage"><span class="nav-ic">📊</span><span>Marks Weightage</span></a>
+                <a class="nav-item" data-route="planner" href="#/planner"><span class="nav-ic">🗓️</span><span>Study Planner</span></a>
+                <a class="nav-item" data-route="syllabus" href="#/syllabus"><span class="nav-ic">✅</span><span>Syllabus Tracker</span></a>
+
+                <div class="nav-sep">Study Material</div>
+                <div class="nav-hint">Tap <b>Quiz</b> on any course to test yourself</div>
+                <a class="nav-item" data-route="courses" href="#/courses"><span class="nav-ic">🎓</span><span>All Courses</span></a>
+                <a class="nav-item sub" data-route="course/math" href="#/course/math"><span class="nav-ic">∑</span><span>Mathematics</span></a>
+                <a class="nav-item sub" data-route="course/reasoning" href="#/course/reasoning"><span class="nav-ic">🧩</span><span>Analytical &amp; Reasoning</span></a>
+                <a class="nav-item sub" data-route="course/computer" href="#/course/computer"><span class="nav-ic">💻</span><span>Computer Awareness</span></a>
+                <a class="nav-item sub" data-route="course/english" href="#/course/english"><span class="nav-ic">📖</span><span>General English</span></a>
+
+                <div class="nav-sep">Practice</div>
+                <a class="nav-item" data-route="mocks" href="#/mocks"><span class="nav-ic">⏱️</span><span>Mock Tests</span></a>
+                <a class="nav-item" data-route="results" href="#/results"><span class="nav-ic">📈</span><span>My Results</span></a>
+
+                <div class="nav-sep">Reference</div>
+                <a class="nav-item" data-route="formulas" href="#/formulas"><span class="nav-ic">🔢</span><span>Formula Sheet</span></a>
+                <a class="nav-item" data-route="settings" href="#/settings"><span class="nav-ic">⚙️</span><span>Settings &amp; Data</span></a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span id="countdown">—</span>
+            </div>
+        </aside>
+
+        <main class="main">
+            <header class="topbar">
+                <button class="hamburger" id="hamburger" aria-label="Toggle menu">☰</button>
+                <div class="search-wrap">
+                    <input type="search" id="globalSearch" placeholder="Search topics, chapters, formulas…" />
+                </div>
+                <div class="topbar-actions">
+                    <span class="clock" id="clock"></span>
+                    <button class="theme-toggle" id="themeToggle" title="Toggle theme">🌙</button>
+                </div>
+            </header>
+
+            <section class="content" id="view">
+                <div class="loading"><div class="spinner"></div><p>Loading…</p></div>
+            </section>
+        </main>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/syllabus.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/interactive.js"></script>
+    <script src="js/pages.js"></script>
+    <script src="js/mock.js"></script>
+    <script src="js/formulas.js"></script>
+    <script src="js/course-math.js"></script>
+    <script src="js/course-reasoning.js"></script>
+    <script src="js/course-computer.js"></script>
+    <script src="js/course-english.js"></script>
+    <script src="js/paper-2026.js"></script>
+    <script src="js/paper-2025.js"></script>
+    <script src="js/paper-2024.js"></script>
+    <script src="js/paper-2023.js"></script>
+    <script src="js/paper-2022.js"></script>
+    <script src="js/sectionals.js"></script>
+</body>
+</html>
