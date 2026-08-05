@@ -2,6 +2,9 @@
    NIMCET Prep 2027 — Core SPA framework
    Pure client-side: no build step, no server. Works from
    file:// as well as any static host. State -> localStorage.
+
+   Copyright (c) 2026 Nandlal Kumar. All rights reserved.
+   https://github.com/nandlalkumar
    =========================================================== */
 window.NIMCET = window.NIMCET || {};
 const App = window.NIMCET;
@@ -211,6 +214,8 @@ window.addEventListener('DOMContentLoaded', () => {
 
     App.startCountdown();
     App.initSearch();
+    const yr = App.el('copyYear');
+    if (yr) yr.textContent = new Date().getFullYear();
     window.addEventListener('hashchange', App.router);
     if (!location.hash) location.hash = '#/dashboard';
     App.router();
