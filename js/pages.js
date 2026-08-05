@@ -571,6 +571,149 @@
         });
     });
 
+    /* ---------------------------------------------------------------
+       Feedback — no server, so the composed message is handed off to
+       either the user's mail client or a pre-filled GitHub issue.
+       --------------------------------------------------------------- */
+    const GH_REPO = 'https://github.com/nandlalkumar/nimcet-prep';
+    // Assembled at runtime so scrapers reading the static HTML find nothing.
+    const mailTo = () => ['nandlalkumar1986.bak', 'gmail.com'].join('@');
+
+    const FEEDBACK_KINDS = [
+        { id: 'error', label: 'Wrong answer or explanation', hint: 'A drill, quiz or mock question you believe is incorrect' },
+        { id: 'missing', label: 'Missing topic or chapter', hint: 'Something in the NIMCET syllabus you cannot find here' },
+        { id: 'bug', label: 'Something is broken', hint: 'A page, timer, animation or button not working' },
+        { id: 'idea', label: 'Suggestion or new feature', hint: 'An improvement you would like to see' },
+        { id: 'other', label: 'Anything else', hint: 'General comments and questions' }
+    ];
+
+    App.registerRoute('feedback', function () {
+        App.view().innerHTML = `
+            <div class="page-head"><h1>Feedback &amp; Corrections</h1>
+                <p>Found a wrong answer, a missing topic or something that does not work? Tell me and I will fix it.
+                   Corrections to questions are especially welcome — they make the material better for everyone using it.</p></div>
+
+            <div class="card" style="margin-bottom:18px">
+                <h3>Write your feedback</h3>
+                <p>Fill this in, then send it whichever way suits you. Nothing is transmitted from this page —
+                   the two buttons simply open your email app or GitHub with the message already written out.</p>
+
+                <div class="fb-grid">
+                    <label class="fb-field">
+                        <span>What is this about?</span>
+                        <select id="fbKind">
+                            ${FEEDBACK_KINDS.map(k => `<option value="${k.id}">${k.label}</option>`).join('')}
+                        </select>
+                    </label>
+                    <label class="fb-field">
+                        <span>Which page or topic? <i>(optional)</i></span>
+                        <input type="text" id="fbWhere" placeholder="e.g. Mathematics &rsaquo; 5.5 Inverse trigonometric functions" />
+                    </label>
+                </div>
+
+                <label class="fb-field" style="margin-top:14px">
+                    <span id="fbHint">Details</span>
+                    <textarea id="fbMsg" rows="7" placeholder="Describe what you found. If it is a wrong answer, please quote the question and say what you think the correct answer is and why."></textarea>
+                </label>
+
+                <label class="fb-field" style="margin-top:14px;max-width:380px">
+                    <span>Your name <i>(optional \u2014 so I can credit you)</i></span>
+                    <input type="text" id="fbName" placeholder="Optional" />
+                </label>
+
+                <div class="btn-row" style="margin-top:18px">
+                    <button class="btn primary" id="fbMail">\u2709 Send by email</button>
+                    <button class="btn" id="fbGit">\u{1F41B} Open a GitHub issue</button>
+                    <button class="btn" id="fbCopy">\u{1F4CB} Copy to clipboard</button>
+                </div>
+                <p class="fb-note" id="fbStatus"></p>
+            </div>
+
+            <div class="grid-cards">
+                <div class="card">
+                    <h3>\u2709 Email</h3>
+                    <p>Goes straight to my inbox. Best for anything detailed, or if you would like a reply.
+                       Screenshots are very helpful \u2014 attach them to the email.</p>
+                    <p><b id="fbAddr">\u2026</b></p>
+                    <p class="fb-note">Works from any device, no account needed.</p>
+                </div>
+                <div class="card">
+                    <h3>\u{1F41B} GitHub issue</h3>
+                    <p>Public, trackable, and you can see when it gets fixed. Best for bug reports and corrections
+                       other students would benefit from seeing.</p>
+                    <p><a href="${GH_REPO}/issues" target="_blank" rel="noopener noreferrer">${GH_REPO.replace('https://', '')}/issues</a></p>
+                    <p class="fb-note">Requires a free GitHub account.</p>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top:18px">
+                <h3>What makes a report easy to act on</h3>
+                <ul class="fb-list">
+                    <li><b>Quote the question.</b> Paste the first few words so I can find it instantly.</li>
+                    <li><b>Say what you expected.</b> For a disputed answer, give your working \u2014 that settles it in one message.</li>
+                    <li><b>Name the page.</b> "Reasoning &rsaquo; Clocks drill" beats "one of the reasoning questions".</li>
+                    <li><b>For bugs, note your browser and device.</b> Chrome on Android behaves differently from Safari on iPhone.</li>
+                </ul>
+                <p class="fb-note">Corrections to questions are prioritised over everything else. A wrong answer key
+                   teaches the wrong thing, so those get fixed first.</p>
+            </div>`;
+
+        const addr = mailTo();
+        App.el('fbAddr').textContent = addr;
+
+        const kindOf = () => FEEDBACK_KINDS.find(k => k.id === App.el('fbKind').value) || FEEDBACK_KINDS[0];
+
+        const syncHint = () => { App.el('fbHint').textContent = kindOf().hint; };
+        App.el('fbKind').addEventListener('change', syncHint);
+        syncHint();
+
+        const compose = () => {
+            const kind = kindOf();
+            const where = App.el('fbWhere').value.trim();
+            const msg = App.el('fbMsg').value.trim();
+            const name = App.el('fbName').value.trim();
+            const body =
+                `Type: ${kind.label}\n` +
+                `Page/topic: ${where || '(not specified)'}\n` +
+                `From: ${name || '(anonymous)'}\n\n` +
+                `${msg}\n\n---\nSent from NIMCET Prep 2027`;
+            return { subject: `[NIMCET Prep] ${kind.label}${where ? ' — ' + where : ''}`, body, msg };
+        };
+
+        const needMessage = (m) => {
+            if (m) return false;
+            App.el('fbStatus').textContent = 'Please write a few words in the details box first.';
+            App.el('fbMsg').focus();
+            return true;
+        };
+
+        App.el('fbMail').addEventListener('click', () => {
+            const { subject, body, msg } = compose();
+            if (needMessage(msg)) return;
+            App.el('fbStatus').textContent = 'Opening your email app…';
+            window.location.href = `mailto:${addr}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        });
+
+        App.el('fbGit').addEventListener('click', () => {
+            const { subject, body, msg } = compose();
+            if (needMessage(msg)) return;
+            const url = `${GH_REPO}/issues/new?title=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            window.open(url, '_blank', 'noopener');
+            App.el('fbStatus').textContent = 'GitHub opened in a new tab.';
+        });
+
+        App.el('fbCopy').addEventListener('click', async () => {
+            const { subject, body, msg } = compose();
+            if (needMessage(msg)) return;
+            try {
+                await navigator.clipboard.writeText(`${subject}\n\n${body}`);
+                App.el('fbStatus').textContent = 'Copied. Paste it anywhere you like.';
+            } catch {
+                App.el('fbStatus').textContent = 'Copy blocked by the browser — select the text manually.';
+            }
+        });
+    });
+
     /* Restore a user-set exam date on boot. */
     if (App.state.settings && App.state.settings.examDate) {
         App.exam.targetDate = App.state.settings.examDate;
