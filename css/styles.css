@@ -132,12 +132,11 @@ a { color: inherit; text-decoration: none; }
     justify-content: space-between; gap: 24px;
     font-size: 12.5px; color: var(--text-soft);
 }
-.sig-block { display: flex; align-items: center; gap: 14px; }
-.sig-mark { width: 128px; height: 32px; color: var(--brand); flex: none; }
+.sig-block { display: flex; align-items: center; }
 .sig-text { display: flex; flex-direction: column-reverse; }
 .sig-name {
     font-family: Georgia, 'Times New Roman', serif;
-    font-style: italic; font-size: 19px; color: var(--text); line-height: 1.25;
+    font-style: italic; font-size: 21px; color: var(--text); line-height: 1.3;
 }
 .sig-role { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
 .footer-legal { flex: 1; min-width: 300px; max-width: 640px; }
