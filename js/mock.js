@@ -12,6 +12,32 @@
     App.papers = App.papers || {};
     App.registerPaper = (p) => { App.papers[p.id] = p; };
 
+    /* Chapter tests derive their id, title and duration from the syllabus unit
+       they belong to, so a unit can never drift out of sync with its paper. */
+    App.registerChapterTest = function (cfg) {
+        const sec = App.sectionById(cfg.section);
+        const unit = sec && sec.units.find(u => u.id === cfg.unit);
+        App.registerPaper({
+            id: `ch-${cfg.section}-${cfg.unit}`,
+            kind: 'chapter',
+            section: cfg.section,
+            unit: cfg.unit,
+            unitName: unit ? unit.name : cfg.unit,
+            title: `${unit ? unit.name : cfg.unit} — Chapter Test`,
+            durationMin: cfg.durationMin || Math.max(8, Math.ceil(cfg.questions.length * 1.2)),
+            blurb: cfg.blurb,
+            questions: cfg.questions
+        });
+        App.searchIndex.push({
+            title: `${unit ? unit.name : cfg.unit} — Chapter Test`,
+            course: sec ? sec.name : '',
+            keywords: `chapter test practice questions timed ${cfg.unit} ${sec ? sec.name : ''}`,
+            hash: `#/mock/ch-${cfg.section}-${cfg.unit}`
+        });
+    };
+
+    App.chapterTestFor = (sectionId, unitId) => App.papers[`ch-${sectionId}-${unitId}`];
+
     /* Options are shuffled per attempt, so a paper can never be gamed by
        noticing that the correct choice tends to sit in one position. The
        shuffle is a display permutation only — answers, grading and review
@@ -31,6 +57,8 @@
         const attempts = App.state.attempts || [];
         const full = papers.filter(p => p.kind === 'full');
         const sectional = papers.filter(p => p.kind === 'sectional');
+        const chapter = papers.filter(p => p.kind === 'chapter');
+        const chapterQs = chapter.reduce((n, p) => n + p.questions.length, 0);
 
         const card = (p) => {
             const mine = attempts.filter(a => a.paperId === p.id);
@@ -69,7 +97,83 @@
             ${sectional.length ? `<h2 style="font-size:20px;margin:32px 0 14px">Sectional drills</h2>
             <div class="grid-cards">${sectional.map(card).join('')}</div>` : ''}
 
+            ${chapter.length ? `<h2 style="font-size:20px;margin:32px 0 10px">Chapter-wise tests</h2>
+            <p style="color:var(--text-soft);margin-bottom:14px">${chapter.length} short papers — one for every unit in the
+               syllabus, ${chapterQs} questions in total. Use these to isolate a single weak chapter instead of
+               re-taking a full paper to find it.</p>
+            <div class="btn-row"><a class="btn primary" href="#/chapters">Browse all chapter tests →</a></div>` : ''}
+
             ${attempts.length ? `<div class="btn-row"><a class="btn" href="#/results">📊 My results &amp; analysis (${attempts.length})</a></div>` : ''}`;
+    });
+
+    /* ---------- Chapter-wise test index ---------- */
+    App.registerRoute('chapters', function () {
+        const papers = Object.values(App.papers).filter(p => p.kind === 'chapter');
+        const attempts = App.state.attempts || [];
+
+        if (!papers.length) { App.loading('Loading chapter tests…'); setTimeout(App.router, 120); return; }
+
+        const totalQs = papers.reduce((n, p) => n + p.questions.length, 0);
+        const taken = papers.filter(p => attempts.some(a => a.paperId === p.id)).length;
+
+        const row = (p) => {
+            const mine = attempts.filter(a => a.paperId === p.id);
+            const best = mine.reduce((b, a) => (!b || a.score > b.score ? a : b), null);
+            const max = p.questions.length * App.exam.markCorrect;
+            const pct = best ? Math.round(best.score / max * 100) : 0;
+            return `<div class="card">
+                <div class="tag">${p.questions.length} Q · ${p.durationMin} min · max ${max} marks</div>
+                <h3>${App.esc(p.unitName)}</h3>
+                <p>${p.blurb}</p>
+                ${best ? `<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+                        <div class="pbar"><span style="width:${Math.max(0, pct)}%"></span></div>
+                        <span class="pct">${best.score}/${max}</span>
+                    </div>
+                    <div style="font-size:12.5px;color:var(--text-soft);margin-bottom:12px">
+                        ${mine.length} attempt${mine.length > 1 ? 's' : ''} · best ${best.correct} correct, ${best.wrong} wrong
+                    </div>`
+                    : `<div style="font-size:12.5px;color:var(--text-soft);margin-bottom:12px">Not attempted yet</div>`}
+                <a class="btn primary" href="#/mock/${p.id}">${mine.length ? 'Retake' : 'Start'} →</a>
+            </div>`;
+        };
+
+        App.view().innerHTML = `
+            <div class="page-head">
+                <h1>Chapter-wise Tests</h1>
+                <p>One short timed paper for every unit in the NIMCET syllabus — ${papers.length} chapters and
+                   ${totalQs} questions in all. Same rules as the real exam
+                   (+${App.exam.markCorrect} / ${App.exam.markWrong}), so a chapter test is a rehearsal rather than
+                   a casual quiz.</p>
+            </div>
+
+            <div class="stat-grid">
+                <div class="stat"><div class="stat-num">${papers.length}</div><div class="stat-lbl">Chapter tests</div></div>
+                <div class="stat"><div class="stat-num">${totalQs}</div><div class="stat-lbl">Questions</div></div>
+                <div class="stat"><div class="stat-num">${taken}</div><div class="stat-lbl">Chapters attempted</div></div>
+                <div class="stat"><div class="stat-num">${papers.length - taken}</div><div class="stat-lbl">Still untouched</div></div>
+            </div>
+
+            <div class="disclaimer">
+                <b>How to use these.</b> A full-length paper tells you <i>that</i> you are weak; a chapter test tells you
+                <i>where</i>. Take the chapter test straight after studying a unit, then again a week later — the gap
+                between the two scores is the only honest measure of retention. Questions are original and
+                pattern-based, matching the style and difficulty NIMCET sets for each unit.
+            </div>
+
+            ${App.syllabus.map(sec => {
+                const mine = papers.filter(p => p.section === sec.id);
+                if (!mine.length) return '';
+                const qs = mine.reduce((n, p) => n + p.questions.length, 0);
+                return `<h2 style="font-size:20px;margin:30px 0 6px;color:${sec.color}">${sec.icon} ${sec.name}</h2>
+                    <p style="color:var(--text-soft);margin-bottom:14px">${mine.length} chapters · ${qs} questions ·
+                       ${sec.q} of the ${App.exam.totalQuestions} questions in the real paper come from this section.</p>
+                    <div class="grid-cards">${mine.map(row).join('')}</div>`;
+            }).join('')}
+
+            <div class="btn-row" style="margin-top:30px">
+                <a class="btn" href="#/mocks">← Mock tests</a>
+                ${attempts.length ? `<a class="btn" href="#/results">📊 My results</a>` : ''}
+            </div>`;
     });
 
     /* ---------- Test runner ---------- */

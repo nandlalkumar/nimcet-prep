@@ -201,6 +201,7 @@
                     <div class="btn-row">
                         <a class="btn" href="#/courses">← All courses</a>
                         <a class="btn" href="#/syllabus">Syllabus tracker</a>
+                        <a class="btn" href="#/chapters">🎯 Chapter-wise tests</a>
                         <a class="btn primary" href="#/mocks">Take a mock test →</a>
                     </div>
                 </div>

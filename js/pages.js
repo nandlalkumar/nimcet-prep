@@ -164,6 +164,19 @@
     App.registerRoute('syllabus', function () {
         render();
 
+        /* A unit is only worth testing once it has been studied, but the link is
+           always shown so the tracker doubles as the entry point to practice. */
+        function chapterTestLink(secId, unitId) {
+            const p = App.chapterTestFor && App.chapterTestFor(secId, unitId);
+            if (!p) return '';
+            const mine = (App.state.attempts || []).filter(a => a.paperId === p.id);
+            const best = mine.reduce((b, a) => (!b || a.score > b.score ? a : b), null);
+            return `<div class="btn-row" style="margin:12px 0 4px">
+                <a class="btn" href="#/mock/${p.id}">🎯 Chapter test — ${p.questions.length} Q, ${p.durationMin} min</a>
+                ${best ? `<span class="chip ok">Best ${best.score} / ${best.maxScore}</span>` : ''}
+            </div>`;
+        }
+
         function render() {
             const overall = App.overallProgress();
             App.view().innerHTML = `
@@ -212,6 +225,7 @@
                                         <label for="t_${key}">${t}</label>
                                     </div>`;
                                 }).join('')}
+                                ${chapterTestLink(sec.id, u.id)}
                             </div>
                         </div>`;
                     }).join('')}`;
